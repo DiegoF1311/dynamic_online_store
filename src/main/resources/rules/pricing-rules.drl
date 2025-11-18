@@ -1,0 +1,108 @@
+package rules
+
+import co.edu.unbosque.dynamic_online_store.model.ProductContext;
+
+// 1. High demand AND low supply → Increase price
+rule "R1 - High demand and low supply -> Increase price"
+salience 100
+when
+    $p : ProductContext(DA == true, OB == true)
+then
+    $p.setIncreasePrice(true);
+end
+
+// 2. Low sales AND high margin → Apply discount
+rule "R2 - Low sales and high margin -> Discount"
+salience 50
+activation-group "discount"
+when
+    $p : ProductContext(VB == true, MA == true)
+then
+    $p.setApplyDiscount(true);
+end
+
+// 3. (Demand low OR sales low) AND margin NOT low → Discount
+rule "R3 - Demand low OR sales low AND margin not low"
+salience 40
+activation-group "discount"
+when
+    $p : ProductContext( (DB == true || VB == true), MB == false )
+then
+    $p.setApplyDiscount(true);
+end
+
+// 4. Low margin → Do NOT apply discount
+rule "R4 - Margin low -> Remove discount"
+salience 200
+activation-group "discount"
+when
+    $p : ProductContext(MB == true)
+then
+    $p.setApplyDiscount(false);
+end
+
+// 5. Long lead time AND high demand → Increase price
+rule "R5 - Long lead time and high demand"
+salience 90
+when
+    $p : ProductContext(TL == true, DA == true)
+then
+    $p.setIncreasePrice(true);
+end
+
+// 6. (Extended warranty AND low sales) OR restricted return → Discount
+rule "R6 - Warranty & low sales OR restricted return"
+salience 45
+activation-group "discount"
+when
+    $p : ProductContext( (GE == true && VB == true) || DR == true )
+then
+    $p.setApplyDiscount(true);
+end
+
+// 7. Free shipping AND financing AND margin NOT high → Increase price
+rule "R7 - Shipping + financing + not high margin"
+salience 80
+when
+    $p : ProductContext(EG == true, PF == true, MA == false)
+then
+    $p.setIncreasePrice(true);
+end
+
+// 8. Low sales AND supply NOT low AND lead time NOT long → Decrease price
+rule "R8 - Low sales AND supply ok AND lead time short"
+salience 70
+when
+    $p : ProductContext(VB == true, OB == false, TL == false)
+then
+    $p.setDecreasePrice(true);
+end
+
+// 9. High demand BUT sales NOT high AND NO extended warranty → Discount
+rule "R9 - High demand but low conversion"
+salience 35
+activation-group "discount"
+when
+    $p : ProductContext(DA == true, VA == false, GE == false)
+then
+    $p.setApplyDiscount(true);
+end
+
+// 10. Low supply AND (high demand OR high sales) → NO discount
+rule "R10 - Low supply and strong performance -> No discount"
+salience 150
+activation-group "discount"
+when
+    $p : ProductContext(OB == true, (DA == true || VA == true))
+then
+    $p.setApplyDiscount(false);
+end
+
+// 11. Restricted return AND NOT extended warranty AND low sales → Decrease price
+rule "R11 - Restricted return + no warranty + low sales"
+salience 60
+when
+    $p : ProductContext(DR == true, GE == false, VB == true)
+then
+    $p.setDecreasePrice(true);
+end
